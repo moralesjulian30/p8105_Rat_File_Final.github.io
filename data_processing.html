@@ -380,13 +380,33 @@ library(plotly)</code></pre>
 <div id="overview-311-rodent-complaints-2018---2026"
 class="section level2">
 <h2>OVERVIEW: 311 rodent complaints, 2018 - 2026</h2>
-<p>The data come from the NYC Open Data API, read with
-<code>GET()</code>, so anyone can rerun this file. The API returns only
-1,000 rows by default, so we raise <code>$limit</code> and download one
-year at a time. 311 is split into two datasets: <code>76ig-c548</code>
-covers 2010-2019 and <code>erm2-nwe9</code> covers 2020 to present. We
-keep every complaint with complaint type “Rodent” and choose the
-descriptor (“Rat Sighting”) later, so no category is lost.</p>
+<p>We built our evidence from three sources:</p>
+<ol style="list-style-type: decimal">
+<li><strong>311 Service Requests (NYC Open Data):</strong> every rodent
+complaint reported to 311 from January 2018 to October 2026. This is our
+main outcome.</li>
+<li><strong>PLUTO (NYC Department of City Planning):</strong> the number
+of buildings and residential units on every tax lot, used to measure how
+much housing the November 2024 rule covered.</li>
+<li><strong>NYC Health ZIP code crosswalk and boundaries:</strong> used
+to assign sightings and buildings to 177 modified ZIP code areas for
+mapping.</li>
+</ol>
+<p>Everything is downloaded by code, so anyone can rerun this page and
+get the same data.</p>
+</div>
+<div id="step-1-download-the-311-rodent-complaints"
+class="section level2">
+<h2>Step 1: Download the 311 rodent complaints</h2>
+<p>We downloaded the data through the NYC Open Data API, so anyone can
+rerun this file without exporting data by hand. The API returns only
+1,000 rows by default, so we raised <code>$limit</code> and downloaded
+one year at a time. 311 is split into two datasets:
+<code>76ig-c548</code> covers 2010–2019 and <code>erm2-nwe9</code>
+covers 2020 to present.</p>
+<p>We also decided to keep every complaint with complaint type “Rodent,”
+since we choose the outcome (“Rat Sighting”) later, so no category is
+lost. This also let us use mouse sightings as a comparison.</p>
 <div id="function-to-download-data-set" class="section level3">
 <h3>Function to download data set</h3>
 <pre class="r"><code>get_rodent_year = function(dataset_id, yr) {
@@ -408,9 +428,8 @@ descriptor (“Rat Sighting”) later, so no category is lost.</p>
     I() |&gt;
     read_csv(col_types = cols(.default = &quot;c&quot;))
 }</code></pre>
-</div>
-<div id="call-data-import" class="section level3">
-<h3>311 Call Data import</h3>
+<p>The download only runs if the data file doesn’t exist yet, so later
+knits are fast.</p>
 <pre class="r"><code>if (!file.exists(&quot;data/rodent_311.csv&quot;)) {
 
   dir.create(&quot;data&quot;, showWarnings = FALSE)
@@ -428,12 +447,17 @@ descriptor (“Rat Sighting”) later, so no category is lost.</p>
   write_csv(rodent_raw, &quot;data/rodent_311.csv&quot;)
 }</code></pre>
 </div>
-<div id="call-data-cleaning" class="section level3">
-<h3>311 Call Data cleaning</h3>
-<p>311 writes community districts like “09 MANHATTAN”, while PLUTO uses
-codes like 109. We convert them to PLUTO’s format so the two datasets
-can be joined. We also drop November 2026, which was only partly
-downloaded.</p>
+</div>
+<div id="step-2-clean-the-311-data" class="section level2">
+<h2>Step 2: Clean the 311 data</h2>
+<p>First, we removed duplicate requests, since some requests can appear
+twice in the download, keeping one row per <code>unique_key</code>.</p>
+<p>Next, we converted community districts to PLUTO’s format. 311 writes
+community districts like “09 MANHATTAN”, while PLUTO uses codes like
+109, so converting them lets us join the two datasets.</p>
+<p>Finally, we ended the data in October 2026. The data were downloaded
+in late November 2026, so November was only partly downloaded and would
+look like a false drop.</p>
 <pre class="r"><code>nyc_rodent =
   read_csv(&quot;data/rodent_311.csv&quot;, col_types = cols(.default = &quot;c&quot;)) |&gt;
   janitor::clean_names() |&gt;
@@ -466,11 +490,20 @@ downloaded.</p>
     unique_key, created_date, year, month, descriptor,
     borough, community_board, community_district, location_type, latitude, longitude
   )</code></pre>
-<p>The dataset has 308042 rodent complaints from 2018-01-01 to
+<p>The cleaned dataset has 308,042 rodent complaints from 2018-01-01 to
 2026-10-31.</p>
 </div>
-<div id="type-of-rodent-complaint" class="section level3">
-<h3>Type of rodent complaint</h3>
+<div id="step-3-explore-the-complaints" class="section level2">
+<h2>Step 3: Explore the complaints</h2>
+<p>Before building our final tables, we explored the cleaned data to
+understand what we were working with. We looked at which types of rodent
+complaints are most common, how rat sightings change over time and
+across boroughs, where in the city and at what types of places rats are
+reported, and when sightings rise and fall during the year. This helped
+us choose rat sightings as our main outcome and showed us that we needed
+to account for seasonality.</p>
+<div id="types-of-rodent-complaints" class="section level3">
+<h3>Types of rodent complaints</h3>
 <pre class="r"><code>complaint_type =
   nyc_rodent |&gt;
   group_by(year, descriptor) |&gt;
@@ -581,8 +614,6 @@ complaint_type |&gt;
 </tr>
 </tbody>
 </table>
-<p>Note: 2026 is not a full year, so its totals are lower than other
-years.</p>
 </div>
 <div id="type-of-rodent-complaint-plot" class="section level3">
 <h3>Type of rodent complaint plot</h3>
@@ -599,9 +630,14 @@ years.</p>
   ) +
   guides(color = guide_legend(nrow = 2))</code></pre>
 <p><img src="data_processing_files/figure-html/complaint_type_plot-1.png" alt="" width="90%" /></p>
+<p>Rat sightings make up most rodent complaints (188,206 of 308,042), so
+we use them as our main outcome. Mouse sightings fell sharply in 2024
+and 2025, which we explore on <a href="analysis.html">The Rat Files</a>.
+Note that 2026 covers January to October only, so its totals are
+lower.</p>
 </div>
-<div id="rat-sightings" class="section level3">
-<h3>Rat sightings</h3>
+<div id="rat-sightings-by-borough" class="section level3">
+<h3>Rat sightings by borough</h3>
 <p>Rat sightings are our main outcome. The dashed lines mark when each
 trash bin rule took effect, according to the NYC Department of
 Sanitation (DSNY).</p>
@@ -634,10 +670,12 @@ rat_sightings |&gt;
     color = &quot;Borough&quot;
   )</code></pre>
 <p><img src="data_processing_files/figure-html/rat_borough_plot-1.png" alt="" width="90%" /></p>
+<p>Brooklyn has the most rat sightings, and Staten Island the fewest.
+Sightings jumped in 2021 and stayed high through 2024, then summer peaks
+were lower in 2025 and 2026.</p>
 </div>
-<div id="seasonal-patterns-in-rat-sightings-by-borough"
-class="section level3">
-<h3>Seasonal patterns in rat sightings by borough</h3>
+<div id="seasonal-patterns" class="section level3">
+<h3>Seasonal patterns</h3>
 <pre class="r"><code>winters =
   tibble(
     start = as.Date(paste0(2017:2025, &quot;-12-01&quot;)),
@@ -666,6 +704,9 @@ rat_sightings |&gt;
   ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
 <p><img src="data_processing_files/figure-html/rat_seasonality_plot-1.png" alt="" width="90%" /></p>
+<p>Sightings peak every summer and drop every winter in every borough.
+Because of this, we compare full 12-month windows before and after the
+rules, not just the months around each rule.</p>
 </div>
 <div id="rat-sightings-by-location-type" class="section level3">
 <h3>Rat sighting’s by Location type</h3>
