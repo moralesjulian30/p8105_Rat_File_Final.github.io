@@ -32,7 +32,19 @@ scale_fill_discrete = scale_fill_viridis_d
 
 ## OVERVIEW: 311 rodent complaints, 2018 - 2026
 
-The data come from the NYC Open Data API, read with `GET()`, so anyone can rerun this file. The API returns only 1,000 rows by default, so we raise `$limit` and download one year at a time. 311 is split into two datasets: `76ig-c548` covers 2010-2019 and `erm2-nwe9` covers 2020 to present. We keep every complaint with complaint type "Rodent" and choose the descriptor ("Rat Sighting") later, so no category is lost.
+We built our evidence from three sources:
+
+1. **311 Service Requests (NYC Open Data):** every rodent complaint reported to 311 from January 2018 to October 2026. This is our main outcome.
+2. **PLUTO (NYC Department of City Planning):** the number of buildings and residential units on every tax lot, used to measure how much housing the November 2024 rule covered.
+3. **NYC Health ZIP code crosswalk and boundaries:** used to assign sightings and buildings to 177 modified ZIP code areas for mapping.
+
+Everything is downloaded by code, so anyone can rerun this page and get the same data.
+
+## Step 1: Download the 311 rodent complaints
+
+We downloaded the data through the NYC Open Data API, so anyone can rerun this file without exporting data by hand. The API returns only 1,000 rows by default, so we raised `$limit` and downloaded one year at a time. 311 is split into two datasets: `76ig-c548` covers 2010–2019 and `erm2-nwe9` covers 2020 to present.
+
+We also decided to keep every complaint with complaint type "Rodent," since we choose the outcome ("Rat Sighting") later, so no category is lost. This also let us use mouse sightings as a comparison.
 
 ### Function to download data set
 
@@ -58,7 +70,7 @@ get_rodent_year = function(dataset_id, yr) {
 }
 ```
 
-### 311 Call Data import 
+The download only runs if the data file doesn't exist yet, so later knits are fast.
 
 ```{r download_data}
 if (!file.exists("data/rodent_311.csv")) {
@@ -79,9 +91,13 @@ if (!file.exists("data/rodent_311.csv")) {
 }
 ```
 
-### 311 Call Data cleaning
+## Step 2: Clean the 311 data
 
-311 writes community districts like "09 MANHATTAN", while PLUTO uses codes like 109. We convert them to PLUTO's format so the two datasets can be joined. We also drop November 2026, which was only partly downloaded.
+First, we removed duplicate requests, since some requests can appear twice in the download, keeping one row per `unique_key`.
+
+Next, we converted community districts to PLUTO's format. 311 writes community districts like "09 MANHATTAN", while PLUTO uses codes like 109, so converting them lets us join the two datasets.
+
+Finally, we ended the data in October 2026. The data were downloaded in late November 2026, so November was only partly downloaded and would look like a false drop.
 
 ```{r clean_data, message = FALSE, warning=FALSE}
 nyc_rodent =
@@ -118,9 +134,13 @@ nyc_rodent =
   )
 ```
 
-The dataset has `r nrow(nyc_rodent)` rodent complaints from `r min(nyc_rodent$created_date)` to `r max(nyc_rodent$created_date)`.
+The cleaned dataset has `r scales::comma(nrow(nyc_rodent))` rodent complaints from `r min(nyc_rodent$created_date)` to `r max(nyc_rodent$created_date)`.
 
-### Type of rodent complaint
+## Step 3: Explore the complaints
+
+Before building our final tables, we explored the cleaned data to understand what we were working with. We looked at which types of rodent complaints are most common, how rat sightings change over time and across boroughs, where in the city and at what types of places rats are reported, and when sightings rise and fall during the year. This helped us choose rat sightings as our main outcome and showed us that we needed to account for seasonality.
+
+### Types of rodent complaints
 
 ```{r complaint_type}
 complaint_type =
@@ -141,8 +161,6 @@ complaint_type |>
   knitr::kable()
 ```
 
-Note: `r max(nyc_rodent$year)` is not a full year, so its totals are lower than other years.
-
 ### Type of rodent complaint plot
 
 ```{r complaint_type_plot, fig.width = 10, fig.asp = 0.5}
@@ -160,7 +178,9 @@ nyc_rodent |>
   guides(color = guide_legend(nrow = 2))
 ```
 
-### Rat sightings
+Rat sightings make up most rodent complaints (`r scales::comma(sum(nyc_rodent$descriptor == "Rat Sighting"))` of `r scales::comma(nrow(nyc_rodent))`), so we use them as our main outcome. Mouse sightings fell sharply in 2024 and 2025, which we explore on [The Rat Files](analysis.html). Note that `r max(nyc_rodent$year)` covers January to October only, so its totals are lower.
+
+### Rat sightings by borough
 
 Rat sightings are our main outcome. The dashed lines mark when each trash bin rule took effect, according to the NYC Department of Sanitation (DSNY).
 
@@ -195,7 +215,9 @@ rat_sightings |>
   )
 ```
 
-### Seasonal patterns in rat sightings by borough
+Brooklyn has the most rat sightings, and Staten Island the fewest. Sightings jumped in 2021 and stayed high through 2024, then summer peaks were lower in 2025 and 2026.
+
+### Seasonal patterns 
 
 ```{r rat_seasonality_plot, fig.width = 10, fig.asp = 0.5}
 winters =
@@ -226,6 +248,8 @@ rat_sightings |>
   ) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
+
+Sightings peak every summer and drop every winter in every borough. Because of this, we compare full 12-month windows before and after the rules, not just the months around each rule.
 
 ### Rat sighting's by Location type 
 
