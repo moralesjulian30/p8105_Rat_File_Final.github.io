@@ -259,7 +259,7 @@ rat_location_summary |>
                          "Other" = "gray50")) +
   labs(
     title = "Annual Rat Sightings by Location Group",
-    subtitle = "Dashed red lines indicate bin regulation implementation dates",
+    subtitle = "Dashed lines mark bin rule dates, colored by the location group each rule targeted",
     x = "Year",
     y = "Number of Reported Rat Sightings",
     color = "Location Group",
