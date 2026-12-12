@@ -10,9 +10,7 @@ output:
 library(tidyverse)
 library(httr)
 library(plotly)
-```
 
-```{r echo=FALSE, message=FALSE, warning=FALSE}
 knitr::opts_chunk$set(
   fig.width = 6,
   fig.asp = .6,
