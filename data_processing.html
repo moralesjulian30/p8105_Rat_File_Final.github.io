@@ -344,7 +344,7 @@ div.tocify {
   <a href="summary_report.html">Case Report</a>
 </li>
 <li>
-  <a href="https://github.com/moralesjulian30/p8105_final_project">
+  <a href="https://github.com/moralesjulian30/p8105_Rat_File_Final.github.io">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -375,7 +375,23 @@ div.tocify {
 <h2>Libraries</h2>
 <pre class="r"><code>library(tidyverse)
 library(httr)
-library(plotly)</code></pre>
+library(plotly)
+
+knitr::opts_chunk$set(
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = &quot;90%&quot;
+)
+
+theme_set(theme_minimal() + theme(legend.position = &quot;bottom&quot;))
+
+options(
+  ggplot2.continuous.colour = &quot;viridis&quot;,
+  ggplot2.continuous.fill = &quot;viridis&quot;
+)
+
+scale_colour_discrete = scale_colour_viridis_d
+scale_fill_discrete = scale_fill_viridis_d</code></pre>
 </div>
 <div id="overview-311-rodent-complaints-2018---2026"
 class="section level2">
@@ -709,7 +725,7 @@ Because of this, we compare full 12-month windows before and after the
 rules, not just the months around each rule.</p>
 </div>
 <div id="rat-sightings-by-location-type" class="section level3">
-<h3>Rat sighting’s by Location type</h3>
+<h3>Rat sightings by Location type</h3>
 <pre class="r"><code>rat_location_summary = 
   nyc_rodent |&gt;
   filter(descriptor == &quot;Rat Sighting&quot;) |&gt;
@@ -733,97 +749,15 @@ rat_location_summary |&gt;
   facet_wrap(~ location_type, scales = &quot;free_y&quot;, ncol = 3) +
   labs(
     title = &quot;Annual rat sightings by location type (12 most common)&quot;,
-    subtitle = &quot;2026 includes January thorugh October only&quot;,
+    subtitle = &quot;2026 includes January through October only&quot;,
     x = &quot;Year&quot;,
     y = &quot;Number of rat sightings&quot;
   )</code></pre>
 <p><img src="data_processing_files/figure-html/location-top12-plot-1.png" alt="" width="90%" /></p>
-<p>The summary plots above uses <code>rat sightings</code> as main
-outcomes and uses <code>location_type</code> to track the rates of rats
-by building type. The first plot uses the raw data building type
-definitions and there are 56 total types.</p>
-<pre class="r"><code>rat_location_grouped =
-  nyc_rodent |&gt;
-  filter(descriptor == &quot;Rat Sighting&quot;) |&gt;
-  mutate(
-    bin_group = case_when(
-      location_type %in% c(
-        &quot;Restaurant&quot;,
-        &quot;Restaurant/Bar/Deli/Bakery&quot;,
-        &quot;Grocery Store&quot;,
-        &quot;Catering Service&quot;
-      ) ~ &quot;Food businesses&quot;,
-
-      location_type %in% c(
-        &quot;Commercial Building&quot;,
-        &quot;Commercial Property&quot;,
-        &quot;Retail Store&quot;,
-        &quot;Store&quot;,
-        &quot;Office Building&quot;
-      ) ~ &quot;Other businesses&quot;,
-
-      location_type %in% c(
-        &quot;1-2 Family Dwelling&quot;,
-        &quot;1-2 FamilyDwelling&quot;,
-        &quot;1-3 Family Dwelling&quot;,
-        &quot;1-2 Family Mixed Use Building&quot;,
-        &quot;1-3 Family Mixed Use Building&quot;,
-        &quot;Private House&quot;
-      ) ~ &quot;Small residential (1-3 family)&quot;,
-
-      TRUE ~ &quot;Unclassified&quot;
-    )
-  )
-
-rat_group_summary =
-  rat_location_grouped |&gt;
-  mutate(
-    year = lubridate::year(created_date)
-  ) |&gt;
-  filter(year &gt;= 2018, year &lt;= 2026) |&gt;
-  group_by(year, bin_group) |&gt;
-  summarize(
-    n = n_distinct(unique_key),
-    .groups = &quot;drop&quot;
-  )
-
-bin_rules =
-  tibble(
-    date = as.Date(c(&quot;2023-08-01&quot;, &quot;2023-09-05&quot;, &quot;2024-03-01&quot;, &quot;2024-11-12&quot;)),
-    rule = c(&quot;Food businesses&quot;, &quot;Chain businesses&quot;, &quot;All businesses&quot;, &quot;1-9 unit buildings&quot;)
-  )
-
-rat_group_plot =
-  rat_group_summary |&gt;
-  mutate(
-    year_date = as.Date(paste0(year, &quot;-01-01&quot;))
-  ) |&gt;
-  ggplot(aes(
-    x = year_date,
-    y = n,
-    color = bin_group,
-    group = bin_group
-  )) +
-  geom_point() +
-  geom_line() +
-  geom_vline(
-    data = bin_rules,
-    aes(xintercept = date),
-    linetype = &quot;dashed&quot;,
-    color = &quot;red&quot;
-  ) +
-  scale_x_date(
-    date_breaks = &quot;1 year&quot;,
-    date_labels = &quot;%Y&quot;
-  ) +
-  labs(
-    title = &quot;Annual NYC Rat Sightings by Bin Rule Group (2018–2026)&quot;,
-    subtitle = &quot;Dashed lines: bin rules for food businesses (Aug 2023), chains (Sep 2023),\nall businesses (Mar 2024), and 1-9 unit buildings (Nov 2024)&quot;,
-    x = &quot;Year&quot;,
-    y = &quot;Number of Rat Sightings&quot;,
-    color = &quot;Bin Rule Group&quot;
-  ) +
-  theme_minimal()</code></pre>
+<p>The plots above uses <code>rat sightings</code> as main outcomes and
+uses <code>location_type</code> to track the rates of rats by building
+type. The first plot uses the raw data building type definitions and
+there are 56 total types.</p>
 <p>To facilitate comparisons of reported rat activity before and after
 the implementation of NYC’s waste containerization regulations, the 56
 original location types recorded in the 311 dataset were recategorized
@@ -863,7 +797,7 @@ they cannot be separated and are included under “Unclassified.”</p>
   facet_wrap(~ year, ncol = 3)
 
 nyc_rat_allmap</code></pre>
-<p><img src="data_processing_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" /></p>
+<p><img src="data_processing_files/figure-html/unnamed-chunk-2-1.png" alt="" width="90%" /></p>
 <p>The facet_wrapped maps above detail rat sightings by their specific
 location across New York using latitude and longitude coordinates across
 all years in our study. This figure serves as the basis for our
@@ -871,11 +805,12 @@ interactive zoom-in by year map found in our map page where users can
 interact with each yearly map to see rat complaints in their areas of
 interest by year.</p>
 </div>
+</div>
 <div
-id="pluto-housing-data-by-community-district-and-modified-zip-code-area"
-class="section level3">
-<h3>PLUTO housing data by community district and modified ZIP code
-area</h3>
+id="step-4-pluto-housing-data-by-community-district-and-modified-zip-code-area"
+class="section level2">
+<h2>Step 4: PLUTO housing data by community district and modified ZIP
+code area</h2>
 <div id="import-the-pluto-tax-lots" class="section level4">
 <h4>Import the PLUTO tax lots</h4>
 <p>Our detective team obtained the archived PLUTO 24v4 dataset from the
@@ -1120,12 +1055,32 @@ tibble(
   rows = c(nrow(district_month), nrow(map_month)),
   reports_included = c(sum(district_month$rat_reports), sum(map_month$rat_reports)),
   reports_in_study_window = nrow(study_sightings)
-)</code></pre>
-<pre><code>## # A tibble: 2 × 4
-##   output              rows reports_included reports_in_study_window
-##   &lt;chr&gt;              &lt;int&gt;            &lt;dbl&gt;                   &lt;int&gt;
-## 1 Community district  6254           181298                  188206
-## 2 Modified ZIP area  18762           187132                  188206</code></pre>
+) |&gt; 
+  knitr::kable()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">output</th>
+<th align="right">rows</th>
+<th align="right">reports_included</th>
+<th align="right">reports_in_study_window</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Community district</td>
+<td align="right">6254</td>
+<td align="right">181298</td>
+<td align="right">188206</td>
+</tr>
+<tr class="even">
+<td align="left">Modified ZIP area</td>
+<td align="right">18762</td>
+<td align="right">187132</td>
+<td align="right">188206</td>
+</tr>
+</tbody>
+</table>
 <p>Of the 188,206 rat-sighting reports in our study period, 181,298
 (96.3%) were assigned to one of the 59 community districts, while
 187,132 (99.4%) were matched to one of the 177 modified ZIP code areas.
@@ -1140,7 +1095,6 @@ monthly 311 reports, our dataset contains repeated area-month
 observations had a fixed building-count denominator for each area. Our
 reporting rates do not account for changes in the number of buildings
 over the study period.</p>
-</div>
 </div>
 <div id="load-the-data-for-the-map" class="section level3">
 <h3>Load the data for the map</h3>
@@ -1179,9 +1133,11 @@ housing_coverage |&gt;
 </tbody>
 </table>
 </div>
-<div id="sensitivity-analysis-for-multi-building-lots"
-class="section level4">
-<h4>Sensitivity analysis for multi-building lots</h4>
+</div>
+</div>
+<div id="step-5-sensitivity-analysis-for-multi-building-lots"
+class="section level2">
+<h2>Step 5: Sensitivity analysis for multi-building lots</h2>
 <p>Detectives’ primary measure uses single-building lots. To assess the
 robustness of the results, detectives conducted an exploratory
 sensitivity analysis that also included multi-building lots with 1–9
@@ -1200,10 +1156,9 @@ equation (GEE) models for the primary and expanded housing measures,
 accounting for repeated observations within each MODZCTA. Each model
 included housing share, period, and their interaction, with an
 exchangeable working correlation structure and robust standard errors.
-we compared the interaction estimates and their 95% confidence intervals
+We compared the interaction estimates and their 95% confidence intervals
 to assess whether the association between housing share and changes in
-rat reports was sensitive to the housing definition. (One detective
-recalled that she learned this method from Applied Regression 2)</p>
+rat reports was sensitive to the housing definition.</p>
 <pre class="r"><code># The cached monthly table can load without creating zip_crosswalk.
 sensitivity_zip =
   read_csv(
@@ -1246,9 +1201,9 @@ sensitivity_areas =
 stopifnot(!anyDuplicated(sensitivity_areas$modzcta),
           !anyNA(sensitivity_areas$extra_units))
 
-library(geepack)</code></pre>
-<pre><code>## Warning: package &#39;geepack&#39; was built under R version 4.6.2</code></pre>
-<pre class="r"><code>sensitivity_data =
+library(geepack)
+
+sensitivity_data =
   sensitivity_areas |&gt;
   filter(
     buildings &gt;= 100,
@@ -1351,7 +1306,6 @@ gee_expanded =
   )
 
 # Compare interaction estimates
-# Compare interaction estimates
 
 primary_result =
   summary(gee_primary)$coefficients[
@@ -1394,22 +1348,21 @@ sensitivity_results |&gt;
       &quot;95% CI&quot;,
       &quot;P-value&quot;
     ),
-    caption = &quot;Sensitivity analysis of the housing share–period interaction&quot;
+    caption = &quot;Sensitivity analysis of the housing share–period interaction&quot;,
+    row.names = FALSE
   )</code></pre>
 <table>
 <caption>Sensitivity analysis of the housing share–period
 interaction</caption>
 <colgroup>
-<col width="17%" />
-<col width="19%" />
-<col width="21%" />
-<col width="22%" />
-<col width="12%" />
-<col width="8%" />
+<col width="23%" />
+<col width="25%" />
+<col width="26%" />
+<col width="14%" />
+<col width="9%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th align="left"></th>
 <th align="left">Housing definition</th>
 <th align="right">Interaction estimate</th>
 <th align="right">Ratio of count ratios</th>
@@ -1419,7 +1372,6 @@ interaction</caption>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">primary_10:post</td>
 <td align="left">Primary</td>
 <td align="right">-0.033</td>
 <td align="right">0.968</td>
@@ -1427,7 +1379,6 @@ interaction</caption>
 <td align="left">&lt;0.001</td>
 </tr>
 <tr class="even">
-<td align="left">expanded_10:post</td>
 <td align="left">Expanded</td>
 <td align="right">-0.032</td>
 <td align="right">0.969</td>
@@ -1446,6 +1397,8 @@ and 0.969, respectively. These findings suggest that the estimated
 association was relatively insensitive to the alternative housing
 classification.</p>
 </div>
+<div id="step-6-geographic-maps" class="section level2">
+<h2>Step 6: Geographic Maps</h2>
 <div id="rat-reports-and-housing-by-zip-area" class="section level4">
 <h4>Rat reports and housing by ZIP area</h4>
 <p>The Evidence Log saved one row per ZIP area per month, with the
@@ -1491,7 +1444,6 @@ modzcta_shapes =
   mutate(modzcta = as.character(modzcta)) |&gt;
   filter(modzcta != &quot;99999&quot;) |&gt;
   select(modzcta, zip_codes)</code></pre>
-</div>
 </div>
 </div>
 
