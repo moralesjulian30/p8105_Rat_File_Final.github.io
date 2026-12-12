@@ -454,10 +454,13 @@ rule targeted.</p></li>
 community districts, but we mapped NYC Health’s 177 modified ZIP code
 areas instead, because 99% of rat sightings could be matched to one,
 compared with 96% for community districts.</p></li>
-<li><p><strong>We focused on visual comparisons instead of a regression
-model.</strong> Our proposal planned count models, but we decided to
-focus on telling the story through maps and plots, comparing equal
-12-month windows before and after the rule.</p></li>
+<li><p><strong>We expanded our exploratory analysis.</strong> We
+initially focused on visual comparisons using maps and plots. After
+obtaining the crude association, we assessed the robustness of our
+housing measure by a sensitivity analysis and a Poisson regression using
+generalized estimating equations to examine whether changes in rat
+sighting reports varied according to neighborhood housing
+characteristics.</p></li>
 <li><p><strong>We dropped rodent inspection data,</strong> which we had
 planned as a second outcome due to time constraints and small sample
 size.</p></li>
@@ -526,15 +529,28 @@ homes are in small buildings, had the largest drops. However, Staten
 Island, where 96% of homes in a typical area are in small buildings,
 fell only 8.4%, and 4 of its 10 areas went up. The Bronx (−10.4%) and
 Manhattan (−9.1%), where the rule covered fewer homes, changed less.</p>
-<p><strong>Assessing change in observed rat sighting decrease by Poisson
-GEE and sensitivity analysis after including multi-building lots in
-PLUTO</strong> To assess whether our findings were sensitive to the
-exclusion of multi-building lots, we expanded our housing measure to
-include multi-building lots containing 1–9 residential units in total.
-This approach allowed us to include an additional 334,238 residential
-units across the 177 mapped areas. Both approaches showed a weak inverse
-association, suggesting that our findings were relatively insensitive to
-this alternative classification.</p>
+<p><strong>Additional Analysis for PLUTO.</strong> Association between
+housing characteristics and changes in rat sighting reports We fitted a
+Poisson regression model using generalized estimating equations (GEE) to
+examine whether areas with a higher proportion of residential units in
+small buildings experienced greater declines in reported rat sightings.
+The analysis included 145 modified ZIP code areas, each contributing two
+observations corresponding to the 12-month periods before and after the
+residential bin requirement. We included housing share, study period,
+and their interaction, with a log link, an exchangeable working
+correlation structure, and robust standard errors. A 10-percentage-point
+higher share of housing in small buildings was associated with a 3.2%
+lower post-to-pre ratio of expected rat sighting report counts (ratio of
+count ratios = 0.968, 95% CI: 0.949–0.986).</p>
+<p><strong>PLUTO Sensitivity analysis</strong> To assess whether our
+findings were sensitive to the exclusion of multi-building lots, we
+expanded our housing measure to include multi-building lots containing
+1–9 residential units in total. This approach allowed us to include an
+additional 334,238 residential units across the 177 mapped areas. The
+estimated association remained similar under the expanded housing
+definition (ratio of count ratios = 0.969, 95% CI: 0.951–0.987),
+suggesting that our findings were relatively insensitive to this
+alternative classification.</p>
 </div>
 <div id="discussion" class="section level2">
 <h2>Discussion</h2>
@@ -566,13 +582,19 @@ changes in the housing stock as well as implementation effect over time,
 future analyses could also incorporate annual PLUTO release after 2024.
 Additionally, PLUTO records residential units regardless of occupancy,
 which may differ from the distribution of occupied households.</p>
-<p>Our design also limits how much we can conclude about any single
-rule. Four rules took effect within 16 months, alongside other city
-rat-control efforts, so our before-and-after comparisons cannot separate
-the effect of one rule from the others or from other changes happening
-at the same time. Because we compared equal 12-month windows instead of
-fitting a statistical model, we also cannot account for long-term trends
-or say how likely the differences are to be due to chance.</p>
+<p>Our design also limits our ability to draw causal conclusions.
+Although comparing two complete 12-month periods helps reduce seasonal
+differences, four bin requirements were introduced within 16 months.
+That said, our analysis does not fully account for long-term trends.
+While our GEE models accounted for repeated observations within each
+area, residual confounding may remain due to differences in neighborhood
+characteristics, such as population density, commercial activity, and
+sanitation practices. Additionally, restricting the analysis to areas
+with at least 20 baseline reports may introduce regression to the
+mean.Therefore, although areas with a higher proportion of housing in
+small residential buildings experienced greater proportional declines on
+average, we cannot establish that the residential bin requirement caused
+these changes.</p>
 <p>Several next steps could address these limitations. A time-series
 model that accounts for seasonality and long-term trends would give a
 stronger test of each rule. NYC Health’s rodent inspection results,

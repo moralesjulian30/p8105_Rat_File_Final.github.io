@@ -1202,8 +1202,8 @@ included housing share, period, and their interaction, with an
 exchangeable working correlation structure and robust standard errors.
 we compared the interaction estimates and their 95% confidence intervals
 to assess whether the association between housing share and changes in
-rat reports was sensitive to the housing definition. (Four detectives
-learned this method from Applied Regression 2)</p>
+rat reports was sensitive to the housing definition. (One detective
+recalled that she learned this method from Applied Regression 2)</p>
 <pre class="r"><code># The cached monthly table can load without creating zip_crosswalk.
 sensitivity_zip =
   read_csv(
@@ -1246,9 +1246,9 @@ sensitivity_areas =
 stopifnot(!anyDuplicated(sensitivity_areas$modzcta),
           !anyNA(sensitivity_areas$extra_units))
 
-library(geepack)
-
-sensitivity_data =
+library(geepack)</code></pre>
+<pre><code>## Warning: package &#39;geepack&#39; was built under R version 4.6.2</code></pre>
+<pre class="r"><code>sensitivity_data =
   sensitivity_areas |&gt;
   filter(
     buildings &gt;= 100,
@@ -1436,13 +1436,15 @@ interaction</caption>
 </tr>
 </tbody>
 </table>
-<p>The expanded definition added 334,238 residential units across all
-177 mapped areas. The two definitions ranked the areas eligible for
-comparison similarly. The median increase in the small-building share
-was percentage points (pp). Under both definitions, higher shares were
-weakly associated with larger declines in reports. The expanded
-definition adds only units in small buildings, so we used it as a
-sensitivity check.</p>
+<p>The expanded definition included an additional 334,238 residential
+units across all 177 mapped areas. Among the 145 eligible areas, the
+median increase in the small-building housing share was 1.59 percentage
+points (IQR: 0.51–5.32).</p>
+<p>The estimated housing share–period interaction was similar under the
+primary and expanded definitions, with ratios of count ratios of 0.968
+and 0.969, respectively. These findings suggest that the estimated
+association was relatively insensitive to the alternative housing
+classification.</p>
 </div>
 <div id="rat-reports-and-housing-by-zip-area" class="section level4">
 <h4>Rat reports and housing by ZIP area</h4>
