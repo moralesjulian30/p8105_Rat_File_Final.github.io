@@ -44,7 +44,7 @@ As we worked with the data, our questions and approach changed:
 
 - **We changed our map geography.** We planned to use community districts, but we mapped NYC Health's 177 modified ZIP code areas instead, because 99% of rat sightings could be matched to one, compared with 96% for community districts.
 
-- **We focused on visual comparisons.** Our proposal planned count models, but we decided to focus on telling the story through maps and plots, comparing equal 12-month windows before and after the rule.
+- **We expanded our exploratory analysis.** We initially focused on visual comparisons using maps and plots. After obtaining the crude association, we assess the robustness of our housing measure by a sensitivity analysis and a Poisson regression using generalized estimating equations to examine whether changes in rat sighting reports varied according to neighborhood housing characteristics.  
 
 - **We dropped rodent inspection data,** which we had planned as a second outcome due to time constraints and small sample size.
 
@@ -79,6 +79,12 @@ The biggest question is whether the drop reflects fewer rats or fewer reports. 3
 
 For PLUTO 24v4 data, the housing measure was restricted to single-building lots, which accounted for 2,713,704 (74.1%) of the 3,663,963 recorded residential units across the mapped areas. Difference in the residential units prevalence may limit the comparability of this measure. After including multi-building lots, the corresponding sensitivity analysis increased unit coverage to 83.2%. However, little change occurs in the observed association. This alternative approach only selectively include additional units in small buildings, which may overestimate their share of the overall housing stock, as other multi-building lots (total lots > 9) remained unclassified. The second limitation is that PLUTO 24v4 is cross-sectional. To account for changes in the housing stock as well as implementation effect over time, future analyses could also incorporate annual PLUTO release after 2024. Additionally, PLUTO records residential units regardless of occupancy, which may differ from the distribution of occupied households.
 
-Our design also limits how much we can conclude about any single rule. Four rules took effect within 16 months, alongside other city rat-control efforts, so our before-and-after comparisons cannot separate the effect of one rule from the others or from other changes happening at the same time. Because we compared equal 12-month windows instead of fitting a statistical model, we also cannot account for long-term trends or say how likely the differences are to be due to chance.
+Our design also limits our ability to draw causal conclusions. Although comparing two complete 12-month periods helps reduce seasonal differences, our analysis does not fully account for long-term trends or other concurrent interventions.
+
+While our GEE models accounted for repeated observations within each area, residual confounding may remain due to differences in neighborhood characteristics, such as population density, commercial activity, and sanitation practices. Additionally, restricting the analysis to areas with at least 20 baseline reports may introduce regression to the mean.
+
+Therefore, although areas with a higher proportion of housing in small residential buildings experienced greater proportional declines on average, we cannot establish that the residential bin requirement caused these changes.
+
+Because we compared equal 12-month windows instead of fitting a statistical model, we also cannot account for long-term trends or say how likely the differences are to be due to chance.
 
 Several next steps could address these limitations. A time-series model that accounts for seasonality and long-term trends would give a stronger test of each rule. NYC Health's rodent inspection results, which record whether inspectors found active rat signs, would provide an outcome that does not depend on residents' reporting. Following the data for more years after the last rule would also show whether the decline lasts.
