@@ -44,7 +44,7 @@ As we worked with the data, our questions and approach changed:
 
 - **We changed our map geography.** We planned to use community districts, but we mapped NYC Health's 177 modified ZIP code areas instead, because 99% of rat sightings could be matched to one, compared with 96% for community districts.
 
-- **We focused on visual comparisons instead of a regression model.** Our proposal planned count models, but we decided to focus on telling the story through maps and plots, comparing equal 12-month windows before and after the rule.
+- **We focused on visual comparisons.** Our proposal planned count models, but we decided to focus on telling the story through maps and plots, comparing equal 12-month windows before and after the rule.
 
 - **We dropped rodent inspection data,** which we had planned as a second outcome due to time constraints and small sample size.
 
