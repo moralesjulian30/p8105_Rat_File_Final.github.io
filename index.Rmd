@@ -59,7 +59,7 @@ Case reopened
 
 ## Video Briefing
 
-<iframe width="560" height="315" src="INSER YOUTUBE VIDEO LINK" frameborder="0" allowfullscreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/QtpxEJ5ukgc" frameborder="0" allowfullscreen></iframe>
 
 ## The Investigators
 
